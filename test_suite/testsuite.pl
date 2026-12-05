@@ -6,6 +6,7 @@
 use Env qw(CRYUSEFILE CRYSDIR COMPCODE CROUTPUT);
 
 use Getopt::Std;
+$| = 1;
 my %testsuite_options=();
 getopts("csl", \%testsuite_options);
 $clean = 0;
@@ -600,7 +601,7 @@ sub runTest      # Run each .tst file through both versions of CRYSTALS.
         unlink "crfilev2.dsc";
         unlink "crfilev2.h5";
         print("Running crystals (release version) on $name.tst using $CRYSEXE \n");
-        `$CRYSEXE`;                   # Run it
+        system { $CRYSEXE } $CRYSEXE; # Run it without hiding its output.
 
         print "Perl process exit code: $?\n";
 		if ($? == 0) {
@@ -618,6 +619,7 @@ sub runTest      # Run each .tst file through both versions of CRYSTALS.
             $exitcode = 1;
 		}
 
+        return if $smoketest && $exitcode;
 
         if ( not $smoketest ) {
 			obscureMachinePrecision();
