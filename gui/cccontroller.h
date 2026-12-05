@@ -206,7 +206,7 @@ extern "C" {
 
 
   void  cinextcommand  (    long *theStatus,    char theLine[80]);
-  void  ciendthread    (  long theExitcode                  );
+  void  ciendthread    (  int theExitcode                   );
   void  newdata        (    int isize,      int* id         );
   void  datain         ( int id, int *data, int offset, int nwords );
   void  callccode      (  char *theLine                     );
