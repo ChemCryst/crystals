@@ -135,3 +135,6 @@ gitstat.int
 gitstat.bat
 /e
 /bb
+/build-macos-gui
+/build-macos-openblas
+/build-macos
