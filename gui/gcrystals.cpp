@@ -287,6 +287,10 @@ BriefMessageBox::BriefMessageBox( wxString Message, double secondsdisplayed /*= 
     crUninstall();
 #endif
 
+#ifdef CRY_OSMAC
+	if (theControl->m_ExitCode.load() != 0)
+		return 1;
+#endif
 	return bRun;
 }
 
