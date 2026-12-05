@@ -77,6 +77,7 @@ jobs:
 
       - name: Smoke-test CRYSTALS
         working-directory: test_suite
+        timeout-minutes: 10
         env:
           COMPCODE: LINUXGH
           CRYSDIR: ./,../build-macos-${{ matrix.variant }}/
@@ -93,6 +94,28 @@ jobs:
           perl ../editor/filepp.pl -ds -w -o diffin3.tst -DTESTLINUX diffin3.tss
           perl ../editor/filepp.pl -ds -w -o shelx2cry.tst -DTESTLINUX shelx2cry.tss
           perl testsuite.pl -s -l
+
+      - name: Check GUI error exit status
+        if: matrix.run_gui_test
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          build_dir="$GITHUB_WORKSPACE/build-macos-${{ matrix.variant }}"
+          test_dir="$(mktemp -d "$RUNNER_TEMP/crystals-exit.XXXXXX")"
+          mv "$build_dir/crystals.srt" "$test_dir/crystals.srt"
+          trap 'mv "$test_dir/crystals.srt" "$build_dir/crystals.srt"' EXIT
+          cd "$GITHUB_WORKSPACE/test_suite"
+          set +e
+          CRYSDIR="./,../build-macos-gui/" CRYUSEFILE=absorb.tst \
+            "$build_dir/crystals" > "$test_dir/output.log" 2>&1
+          status=$?
+          set -e
+          cat "$test_dir/output.log"
+          if [[ "$status" -ne 1 ]]; then
+            echo "Expected GUI startup failure status 1, got $status" >&2
+            exit 1
+          fi
+          grep -F "CRYSTALS terminated with error code 2003" "$test_dir/output.log"
 
       - name: Test shelx2cry regressions
         run: |
