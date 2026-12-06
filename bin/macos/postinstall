@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-target_volume=${1:-/}
+target_volume=${3:?Installer target volume is required}
 demo_source="${target_volume%/}/Applications/Crystals.app/Contents/Resources/Crystals_Resources/demo"
 console_user=$(/usr/bin/stat -f '%Su' /dev/console)
 

@@ -104,6 +104,10 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/build-macos-${{ matrix.variant }}/shelx2cry" "$test_root/shelx2cry"
           (cd "$test_root/regressions_tests" && ./run.sh)
 
+      - name: Test macOS postinstall
+        if: matrix.run_gui_test
+        run: python3 bin/macos/test_postinstall.py
+
       - name: Package
         run: |
           bin/package_macos.sh \
