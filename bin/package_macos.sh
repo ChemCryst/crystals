@@ -82,8 +82,9 @@ if [[ "$variant" == headless ]]; then
 fi
 
 pkg_root="$stage/pkgroot"
+app_stage="$pkg_root/Applications/Crystals"
 app="$pkg_root/Applications/Crystals.app"
-contents="$app/Contents"
+contents="$app_stage/Contents"
 resources="$contents/Resources/Crystals_Resources"
 frameworks="$contents/Frameworks"
 mkdir -p "$contents/MacOS" "$contents/Resources" "$frameworks"
@@ -92,6 +93,25 @@ cp -p "$repo_root/gui/mac/Crystals.icns" "$contents/Resources/Crystals.icns"
 cp -p "$repo_root/gui/mac/DSCFile.icns" "$contents/Resources/DSCFile.icns"
 copy_runtime_files "$build_dir" "$resources"
 
+for name in "${tools[@]}"; do
+    add_conda_rpath "$resources/$name"
+done
+add_conda_rpath "$contents/MacOS/crystals"
+# Keep delocate's per-file signing outside the app bundle; sign the complete bundle below.
+delocate-path -v -L "$frameworks" --executable-path "$contents/MacOS/crystals" "$app_stage"
+
+bundled_libcxx="$frameworks/libc++.1.0.dylib"
+if [[ -f "$bundled_libcxx" ]]; then
+    for library in "$frameworks"/*.dylib; do
+        if otool -L "$library" | grep -Fq '@loader_path/libc++.1.0.dylib'; then
+            install_name_tool -change '@loader_path/libc++.1.0.dylib' '/usr/lib/libc++.1.dylib' "$library"
+        fi
+    done
+    rm "$bundled_libcxx"
+fi
+
+mv "$app_stage" "$app"
+contents="$app/Contents"
 python3 - "$contents/Info.plist" "$version" <<'PY'
 import plistlib
 import sys
@@ -119,22 +139,6 @@ plist = {
 with open(plist_path, "wb") as stream:
     plistlib.dump(plist, stream, fmt=plistlib.FMT_XML, sort_keys=True)
 PY
-
-for name in "${tools[@]}"; do
-    add_conda_rpath "$resources/$name"
-done
-add_conda_rpath "$contents/MacOS/crystals"
-delocate-path -v -L "$frameworks" --executable-path "$contents/MacOS/crystals" "$app"
-
-bundled_libcxx="$frameworks/libc++.1.0.dylib"
-if [[ -f "$bundled_libcxx" ]]; then
-    for library in "$frameworks"/*.dylib; do
-        if otool -L "$library" | grep -Fq '@loader_path/libc++.1.0.dylib'; then
-            install_name_tool -change '@loader_path/libc++.1.0.dylib' '/usr/lib/libc++.1.dylib' "$library"
-        fi
-    done
-    rm "$bundled_libcxx"
-fi
 
 /usr/bin/codesign --force --deep --sign - "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
