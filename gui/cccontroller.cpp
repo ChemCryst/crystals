@@ -2788,6 +2788,10 @@ void CcController::endthread(long theExitcode)
   {
     CcController::theController->m_ExitCode = theExitcode;
 
+#ifdef CRY_OSMAC
+    std::cerr << "CRYSTALS terminated with error code " << theExitcode << '\n';
+#endif
+
 #ifdef __WITH_CRASHRPT__
     CR_EXCEPTION_INFO ei;
     memset(&ei, 0, sizeof(CR_EXCEPTION_INFO));
