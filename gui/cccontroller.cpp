@@ -2817,16 +2817,11 @@ void CcController::endthread(long theExitcode)
   }
 
   LOGSTAT("Really going now. Bye. ");
-#ifdef CRY_OSMAC
-  m_Crystals_Thread_Alive.Leave();
-  pthread_exit(0);
-#else
   if (theExitcode != 0 && theExitcode != 1000)
     throw CcController::MyBadException(); // Leap right out of the Fortran
   else
     throw CcController::MyException(); // Leap right out of the Fortran
                                        // to the top of the call stack.
-#endif
   LOGSTAT("Thread ends. Execution should never get here. Odd. ");
 }
 
@@ -4169,7 +4164,7 @@ extern "C"
     }
   }
 
-  void ciendthread(long theExitcode)
+  void ciendthread(int theExitcode)
   {
     // Scope this bit or it appears to leak a tiny bit of memory.
     {
