@@ -125,17 +125,19 @@ for name in "${tools[@]}"; do
 done
 add_conda_rpath "$contents/MacOS/crystals"
 
-# delocate re-signs binaries as it changes install names. Keep the tree outside
-# the .app bundle while it does so, because codesign rejects the app executable
-# while delocate's newly copied framework libraries are still unsigned.
+# delocate re-signs binaries as it changes install names. Keep Info.plist out
+# of the temporary tree so codesign treats the executable as standalone rather
+# than validating framework libraries that delocate has not signed yet.
 delocate_root="$stage/delocate-root"
 delocate_contents="$delocate_root/Contents"
 mkdir -p "$delocate_root"
 ditto "$contents" "$delocate_contents"
+mv "$delocate_contents/Info.plist" "$stage/Info.plist"
 delocate-path -v -L "$delocate_contents/Frameworks" \
     --executable-path "$delocate_contents/MacOS/crystals" "$delocate_root"
 rm -rf "$contents"
 ditto "$delocate_contents" "$contents"
+mv "$stage/Info.plist" "$contents/Info.plist"
 
 bundled_libcxx="$frameworks/libc++.1.0.dylib"
 if [[ -f "$bundled_libcxx" ]]; then
