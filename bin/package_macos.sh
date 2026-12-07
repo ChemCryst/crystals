@@ -124,7 +124,22 @@ for name in "${tools[@]}"; do
     add_conda_rpath "$resources/$name"
 done
 add_conda_rpath "$contents/MacOS/crystals"
-delocate-path -v -L "$frameworks" --executable-path "$contents/MacOS/crystals" "$app"
+
+# delocate re-signs binaries as it changes install names. 
+# Move Info.plist out of the temporary tree so codesign 
+# treats the executable as standalone rather
+# than validating framework libraries that 
+# are not signed yet.
+delocate_root="$stage/delocate-root"
+delocate_contents="$delocate_root/Contents"
+mkdir -p "$delocate_root"
+ditto "$contents" "$delocate_contents"
+mv "$delocate_contents/Info.plist" "$stage/Info.plist"
+delocate-path -v -L "$delocate_contents/Frameworks" \
+    --executable-path "$delocate_contents/MacOS/crystals" "$delocate_root"
+rm -rf "$contents"
+ditto "$delocate_contents" "$contents"
+mv "$stage/Info.plist" "$contents/Info.plist"
 
 bundled_libcxx="$frameworks/libc++.1.0.dylib"
 if [[ -f "$bundled_libcxx" ]]; then
