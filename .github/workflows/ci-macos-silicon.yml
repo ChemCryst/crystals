@@ -1,4 +1,4 @@
-name: CI-macOS
+name: CI-macOS-arm64
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-test-package:
-    runs-on: macos-26-arm64
+    runs-on: macos-15-arm64
     permissions:
       contents: read
     timeout-minutes: 90
