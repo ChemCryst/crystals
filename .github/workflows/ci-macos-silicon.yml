@@ -47,7 +47,7 @@ jobs:
             cmake
             delocate
             diffutils
-            gfortran_osx-64
+            gfortran_osx-arm64
             openblas
             perl
             wxwidgets=3.2.1
