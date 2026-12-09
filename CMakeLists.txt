@@ -186,6 +186,13 @@ if ( use32 )
     set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -m32")
 endif()
 
+# SSE2 is only a valid compiler target feature on x86.
+set(SSE2_FLAG "")
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i.86)$" OR
+   CMAKE_OSX_ARCHITECTURES MATCHES "(^|;)x86_64($|;)")
+    set(SSE2_FLAG "-msse2")
+endif()
+
 # -------------------- Platform Definitions --------------------
 if ( ${CMAKE_SYSTEM_NAME} STREQUAL "Linux" )
     add_definitions(-DCRY_OSLINUX)
@@ -328,7 +335,7 @@ if(Fortran_COMPILER_NAME MATCHES "gfortran")  # gfortran
     if(useFAST)
         set(CMAKE_Fortran_FLAGS_RELEASE "-fno-f2c -O3 -g -march=native -Wfatal-errors -ftree-vectorize -flto -fwhole-program ${MISMATCH_FLAG}")
     else ()
-        set(CMAKE_Fortran_FLAGS_RELEASE "-fno-f2c -O3 -g -Wfatal-errors -ftree-vectorize -msse2 -w ${MISMATCH_FLAG}")
+        set(CMAKE_Fortran_FLAGS_RELEASE "-fno-f2c -O3 -g -Wfatal-errors -ftree-vectorize ${SSE2_FLAG} -w ${MISMATCH_FLAG}")
     endif ()
     set(CMAKE_Fortran_FLAGS_DEBUG   "-fno-f2c -O0 -g -Wfatal-errors -Wall -Wextra ${MISMATCH_FLAG}")
     if(CMAKE_Fortran_COMPILER_VERSION VERSION_GREATER 4.5)
@@ -340,8 +347,8 @@ if(Fortran_COMPILER_NAME MATCHES "gfortran")  # gfortran
         set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -std=gnu++11 -O3 -g -march=native -ftree-vectorize -flto -fwhole-program")
         set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3 -g -march=native -ftree-vectorize -flto -fwhole-program")
     else ()
-        set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -std=gnu++11 -O3 -g -ftree-vectorize -msse2")
-        set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3 -g -ftree-vectorize -msse2")
+        set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -std=gnu++11 -O3 -g -ftree-vectorize ${SSE2_FLAG}")
+        set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3 -g -ftree-vectorize ${SSE2_FLAG}")
     endif ()
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -std=gnu++11 -O1 -g")
     set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -O1 -g")
