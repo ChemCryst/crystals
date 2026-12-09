@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-test-package:
-    runs-on: macos-15-arm64
+    runs-on: macos-26
     permissions:
       contents: read
     timeout-minutes: 90
@@ -62,7 +62,7 @@ jobs:
           cmake -S . -B "$build_dir" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_C_COMPILER=clang \
             -DCMAKE_CXX_COMPILER=clang++ \
             -DCMAKE_Fortran_COMPILER="$FC" \
@@ -115,7 +115,7 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: crystals-${{ matrix.variant }}-macos-x86_64
+          name: crystals-${{ matrix.variant }}-macos-arm64
           path: build-macos-${{ matrix.variant }}/artifacts/*
           if-no-files-found: error
 
@@ -140,7 +140,7 @@ jobs:
       - name: Download packages
         uses: actions/download-artifact@v4
         with:
-          pattern: crystals-*-macos-x86_64
+          pattern: crystals-*-macos-arm64
           path: release-assets
           merge-multiple: true
 
