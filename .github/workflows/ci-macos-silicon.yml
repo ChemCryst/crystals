@@ -41,7 +41,7 @@ jobs:
       - name: Set up macOS build tools
         uses: mamba-org/setup-micromamba@v2
         with:
-          environment-name: crystals-macos
+          environment-name: crystals-macos-arm64
           cache-environment: true
           create-args: >-
             cmake
@@ -54,6 +54,9 @@ jobs:
 
       - name: Set build version
         run: echo "CRYSVNVER=${GITHUB_SHA:0:8}" >> "$GITHUB_ENV"
+
+      - name: Show CPU info
+        run: sysctl -n machdep.cpu.brand_string
 
       - name: Configure
         run: |
@@ -71,6 +74,8 @@ jobs:
             -DBLA_VENDOR=OpenBLAS \
             -DuseGUI=${{ matrix.use_gui }} \
             -DuseOPENMP=OFF
+
+# cmake -DCMAKE_CXX_FLAGS='-march=apple-a14 -mcpu=cortex-a9 -mfloat-abi=hard'
 
       - name: Build
         run: cmake --build "build-macos-${{ matrix.variant }}" --parallel 2
