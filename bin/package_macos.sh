@@ -108,7 +108,7 @@ plist = {
         "CFBundleTypeName": "CRYSTALS data file",
         "CFBundleTypeRole": "Editor",
     }],
-    "CFBundleExecutable": "crystals",
+    "CFBundleExecutable": "crystals-bin",
     "CFBundleIconFile": "Crystals.icns",
     "CFBundleIdentifier": "uk.ac.ox.chem.crystals",
     "CFBundleInfoDictionaryVersion": "6.0",
