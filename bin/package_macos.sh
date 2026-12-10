@@ -87,7 +87,10 @@ contents="$app/Contents"
 resources="$contents/Resources/Crystals_Resources"
 frameworks="$contents/Frameworks"
 mkdir -p "$contents/MacOS" "$contents/Resources" "$frameworks"
-cp -p "$build_dir/crystals" "$contents/MacOS/crystals"
+cp -p "$build_dir/crystals" "$contents/MacOS/crystals-bin"
+clang -Wall -Wextra -Werror \
+    "$repo_root/bin/macos/gui-launcher.c" \
+    -o "$contents/MacOS/crystals"
 cp -p "$repo_root/gui/mac/Crystals.icns" "$contents/Resources/Crystals.icns"
 cp -p "$repo_root/gui/mac/DSCFile.icns" "$contents/Resources/DSCFile.icns"
 copy_runtime_files "$build_dir" "$resources"
@@ -123,7 +126,7 @@ PY
 for name in "${tools[@]}"; do
     add_conda_rpath "$resources/$name"
 done
-add_conda_rpath "$contents/MacOS/crystals"
+add_conda_rpath "$contents/MacOS/crystals-bin"
 
 # delocate re-signs binaries as it changes install names. 
 # Move Info.plist out of the temporary tree so codesign 
@@ -136,7 +139,7 @@ mkdir -p "$delocate_root"
 ditto "$contents" "$delocate_contents"
 mv "$delocate_contents/Info.plist" "$stage/Info.plist"
 delocate-path -v -L "$delocate_contents/Frameworks" \
-    --executable-path "$delocate_contents/MacOS/crystals" "$delocate_root"
+    --executable-path "$delocate_contents/MacOS/crystals-bin" "$delocate_root"
 rm -rf "$contents"
 ditto "$delocate_contents" "$contents"
 mv "$stage/Info.plist" "$contents/Info.plist"
