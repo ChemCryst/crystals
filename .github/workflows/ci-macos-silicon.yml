@@ -62,12 +62,12 @@ jobs:
         run: |
           build_dir="build-macos-${{ matrix.variant }}"
           sdk_usr_lib="$(xcrun --show-sdk-path)/usr/lib"
-          cmake -S . -B "$build_dir" \
+          env -u CFLAGS -u CXXFLAGS -u FFLAGS -u CPPFLAGS cmake -S . -B "$build_dir" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_C_COMPILER=clang \
-            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER="$(xcrun --find clang)" \
+            -DCMAKE_CXX_COMPILER="$(xcrun --find clang++)" \
             -DCMAKE_Fortran_COMPILER="$FC" \
             -DCMAKE_EXE_LINKER_FLAGS="-L${sdk_usr_lib}" \
             -DwxWidgets_CONFIG_EXECUTABLE="$CONDA_PREFIX/bin/wx-config" \

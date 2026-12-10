@@ -2,13 +2,6 @@
 
 add_definitions(-D_FILE_OFFSET_BITS=64)
 
-if(APPLE)
-SET(CMAKE_OSX_ARCHITECTURES "x86_64" )
-IF(CMAKE_BUILD_TYPE MATCHES Debug)
-    SET(CMAKE_OSX_ARCHITECTURES "x86_64" )
-    message("debug mode - only building x86_64")
-ENDIF(CMAKE_BUILD_TYPE MATCHES Debug) 
-
 #SET(CMAKE_OSX_DEPLOYMENT_TARGET "10.7") 
 #SET(CMAKE_OSX_SYSROOT "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.8.sdk")
 
@@ -17,7 +10,7 @@ ENDIF(CMAKE_BUILD_TYPE MATCHES Debug)
 #add_definitions("-mmacosx-version-min=10.7")
 #add_definitions("-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.7.sdk")
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
-ENDIF(APPLE)
+#ENDIF(APPLE)
 
 if (WIN32)
    FIND_PACKAGE(wxWidgets REQUIRED html scintilla stc adv core gl base)
