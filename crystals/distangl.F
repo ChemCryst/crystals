@@ -1637,8 +1637,9 @@ C
           NNHY = 0
           KHY = 0
           IF ((ISTORE(M5P).NE.KHYD).AND.(ISTORE(M5P).NE.KDET))THEN
-           WRITE(CATOM1,'(A4''('',I6,'')'')')STORE(M5P),
-     1     NINT(STORE(M5P+1))
+2191        format( a4, '(', i6, ')' )
+           WRITE(CATOM1,2191)STORE(M5P), NINT(STORE(M5P+1))
+
            LOOP16: DO J = NFLBAS, JS, NW 
 C-----  FORM ATOM NAME INTO CHARACTERS
             L=ISTORE(J)
