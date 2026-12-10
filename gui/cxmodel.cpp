@@ -138,10 +138,17 @@ CxModel::CxModel(wxWindow *parent, wxGLAttributes &args): wxGLCanvas(parent, arg
 			string dir = (CcController::theController)->EnvVarExtract( crysdir, i );
 #ifndef CRY_OSWIN32
 	        string file = dir + "script/arrowcop.cur";
-#else	
+#elif CRY_OSMAC
+	        string file = dir + "script/arrowcop.png";
+#else
 	        string file = dir + "script\\arrowcop.cur";
 #endif
-			m_selectcursor = wxCursor(file, wxBITMAP_TYPE_CUR);
+
+#ifdef CRY_OSMAC
+      m_selectcursor = wxCursor(file, wxBITMAP_TYPE_CUR);
+#else
+      m_selectcursor = wxCursor(file, wxBITMAP_TYPE_CUR);
+#endif
 			if (m_selectcursor.IsOk()) break;
 		}
 	}
