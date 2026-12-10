@@ -48,8 +48,6 @@ jobs:
     - name: Install Ubuntu wxWidgets
       if: matrix.cl == 'gui'
       run: |
-        sudo apt-key adv --fetch-keys https://repos.codelite.org/CodeLite.asc
-        sudo apt-add-repository 'deb https://repos.codelite.org/wx3.1.4/ubuntu/ focal universe'
         sudo apt-get update
         sudo apt install libwxgtk3.2-dev
 
