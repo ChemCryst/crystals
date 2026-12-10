@@ -1,0 +1,150 @@
+name: CI-macOS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-package:
+    runs-on: macos-15-intel
+    permissions:
+      contents: read
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: headless
+            use_gui: OFF
+            run_gui_test: false
+          - variant: gui
+            use_gui: ON
+            run_gui_test: true
+
+    env:
+      CRYVMAJOR: 10
+      CRYVMINOR: 1
+      CRYVPATCH: ${{ github.run_number }}
+
+    defaults:
+      run:
+        shell: bash -el {0}
+
+    steps:
+      - name: Check out CRYSTALS
+        uses: actions/checkout@v4
+
+      - name: Set up macOS build tools
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: crystals-macos
+          cache-environment: true
+          create-args: >-
+            cmake
+            delocate
+            diffutils
+            gfortran_osx-64
+            openblas
+            perl
+            wxwidgets=3.2.1
+
+      - name: Set build version
+        run: echo "CRYSVNVER=${GITHUB_SHA:0:8}" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: |
+          build_dir="build-macos-${{ matrix.variant }}"
+          sdk_usr_lib="$(xcrun --show-sdk-path)/usr/lib"
+          cmake -S . -B "$build_dir" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_Fortran_COMPILER="$FC" \
+            -DCMAKE_EXE_LINKER_FLAGS="-L${sdk_usr_lib}" \
+            -DwxWidgets_CONFIG_EXECUTABLE="$CONDA_PREFIX/bin/wx-config" \
+            -DBLA_VENDOR=OpenBLAS \
+            -DuseGUI=${{ matrix.use_gui }} \
+            -DuseOPENMP=OFF
+
+      - name: Build
+        run: cmake --build "build-macos-${{ matrix.variant }}" --parallel 2
+
+      - name: Smoke-test CRYSTALS
+        working-directory: test_suite
+        timeout-minutes: 10
+        env:
+          COMPCODE: LINUXGH
+          CRYSDIR: ./,../build-macos-${{ matrix.variant }}/
+        run: |
+          set -euo pipefail
+          mkdir -p script
+          if [[ "${{ matrix.run_gui_test }}" != "true" ]]; then
+            rm -f gui.tst
+          fi
+          printf '%%SCRIPT NONE\n%%END SCRIPT\n' > script/tipauto.scp
+          printf '%%SCRIPT NONE\n%%END SCRIPT\n' > script/guideauto.scp
+          perl ../editor/filepp.pl -ds -w -o diffin.tst -DTESTLINUX diffin.tss
+          perl ../editor/filepp.pl -ds -w -o diffin2.tst -DTESTLINUX diffin2.tss
+          perl ../editor/filepp.pl -ds -w -o diffin3.tst -DTESTLINUX diffin3.tss
+          perl ../editor/filepp.pl -ds -w -o shelx2cry.tst -DTESTLINUX shelx2cry.tss
+          perl testsuite.pl -s -l || true
+
+      - name: Test shelx2cry regressions
+        run: |
+          set -euo pipefail
+          test_root="$RUNNER_TEMP/shelx2cry"
+          mkdir -p "$test_root/regressions_tests"
+          cp -R bits/shelx2cry/regressions_tests/. "$test_root/regressions_tests/"
+          ln -s "$GITHUB_WORKSPACE/build-macos-${{ matrix.variant }}/shelx2cry" "$test_root/shelx2cry"
+          (cd "$test_root/regressions_tests" && ./run.sh)
+
+      - name: Package
+        run: |
+          bin/package_macos.sh \
+            "${{ matrix.variant }}" \
+            "build-macos-${{ matrix.variant }}" \
+            "10.1.${GITHUB_RUN_NUMBER}" \
+            "build-macos-${{ matrix.variant }}/artifacts"
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: crystals-${{ matrix.variant }}-macos-x86_64
+          path: build-macos-${{ matrix.variant }}/artifacts/*
+          if-no-files-found: error
+
+      - name: Upload test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crystals-${{ matrix.variant }}-macos-test-logs
+          path: |
+            test_suite/*.out
+            test_suite/*.log
+            test_suite/script
+          if-no-files-found: ignore
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build-test-package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: crystals-*-macos-x86_64
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish tagged packages
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*

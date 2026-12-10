@@ -13,6 +13,7 @@
 
 
 #include <algorithm>
+#include <atomic>
 #include <vector>
 #include <deque>
 #include <list>
@@ -143,7 +144,7 @@ class   CcController
     bool m_AllowThreadKill;
 
     CrWindow *      mCurrentWindow;
-    int m_ExitCode;
+    std::atomic<int> m_ExitCode;
 
 #ifdef CRY_USEMFC
     static CWinThread *mCrystalsThread;
@@ -205,7 +206,7 @@ extern "C" {
 
 
   void  cinextcommand  (    long *theStatus,    char theLine[80]);
-  void  ciendthread    (  long theExitcode                  );
+  void  ciendthread    (  int theExitcode                   );
   void  newdata        (    int isize,      int* id         );
   void  datain         ( int id, int *data, int offset, int nwords );
   void  callccode      (  char *theLine                     );
