@@ -7,7 +7,7 @@ enable_language(Fortran)
 set(CMAKE_BUILD_TYPE Release)
 
 
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.5)
 
 message("Args: -DSF_MODPATH=${SF_MODPATH} -DCMAKE_Fortran_COMPILER=${CMAKE_Fortran_COMPILER} -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER} -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${SF_MODPATH}")
