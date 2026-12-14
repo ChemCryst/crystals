@@ -145,7 +145,7 @@ CxModel::CxModel(wxWindow *parent, wxGLAttributes &args): wxGLCanvas(parent, arg
 #endif
 
 #ifdef CRY_OSMAC
-      m_selectcursor = wxCursor(file, wxBITMAP_TYPE_CUR);
+      m_selectcursor = wxCursor(file);
 #else
       m_selectcursor = wxCursor(file, wxBITMAP_TYPE_CUR);
 #endif
