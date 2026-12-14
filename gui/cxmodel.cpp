@@ -136,12 +136,12 @@ CxModel::CxModel(wxWindow *parent, wxGLAttributes &args): wxGLCanvas(parent, arg
 		for ( int i = 0; i < nEnv; ++i )
 		{
 			string dir = (CcController::theController)->EnvVarExtract( crysdir, i );
-#ifndef CRY_OSWIN32
-	        string file = dir + "script/arrowcop.cur";
+#ifdef CRY_OSWIN32
+	        string file = dir + "script\\arrowcop.cur";
 #elif CRY_OSMAC
 	        string file = dir + "script/arrowcop.png";
 #else
-	        string file = dir + "script\\arrowcop.cur";
+	        string file = dir + "script/arrowcop.cur";
 #endif
 
 #ifdef CRY_OSMAC
