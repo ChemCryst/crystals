@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+target_volume=${3:?Installer target volume is required}
+demo_source="${target_volume%/}/Applications/Crystals.app/Contents/Resources/Crystals_Resources/demo"
+console_user=$(/usr/bin/stat -f '%Su' /dev/console)
+
+case "$console_user" in
+    ""|root|loginwindow|_installer)
+        exit 0
+        ;;
+esac
+
+user_home=$(/usr/bin/dscl . -read "/Users/$console_user" NFSHomeDirectory | /usr/bin/sed 's/^NFSHomeDirectory: //')
+case "$user_home" in
+    ""|/var/empty)
+        exit 0
+        ;;
+esac
+
+demo_destination="$user_home/CRYSTALS Demo"
+if [ ! -d "$demo_source" ]; then
+    echo "CRYSTALS demo folder not found: $demo_source" >&2
+    exit 1
+fi
+
+/bin/mkdir -p "$demo_destination"
+/usr/bin/ditto "$demo_source" "$demo_destination"
+/usr/sbin/chown -R "$(/usr/bin/id -u "$console_user"):$(/usr/bin/id -g "$console_user")" "$demo_destination"

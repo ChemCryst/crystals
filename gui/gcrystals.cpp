@@ -367,7 +367,7 @@ void DetermineAndSetCrysdir()
 		UInt8 tPath[PATH_MAX];
 		if (getenv("FINDER") != NULL)
 		{
-		directory = macWorkingDir();
+		wxString directory = macWorkingDir();
 		directory += "/";
 		}
 		CFURLGetFileSystemRepresentation(CFBundleCopyResourcesDirectoryURL(CFBundleGetMainBundle()), true, tPath, PATH_MAX);

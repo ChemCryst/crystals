@@ -6,9 +6,6 @@ enable_language(Fortran)
 #set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmakemodules/")
 set(CMAKE_BUILD_TYPE Release)
 
-if(APPLE)
-  SET(CMAKE_OSX_ARCHITECTURES "x86_64" )
-ENDIF(APPLE)
 IF (IFORT_COMPILER OR IFX_COMPILER)
 	add_definitions(-DCRY_FORTINTEL)
   message(STATUS "Set CRY_FORTINTEL")
@@ -17,7 +14,7 @@ ELSE()
 ENDIF()
 
 
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.5)
 
 
 set (EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})

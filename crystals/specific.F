@@ -1495,7 +1495,7 @@ C for cl version, we must remove + or % symbol if present (has no meaning).
       END IF
       IFAIL = SYSTEM(COMMND)
       IF (IFAIL .EQ. 0 ) RETURN
-#elif defined(__LIN__)  || defined (__MIN__)
+#elif defined(__LIN__)  || defined (__MIN__) || defined(__MAC__)
 C for cl version, we must remove + or % symbol if present (has no meaning).
       IPC =  INDEX ( COMMND, '% ' ) 
       IF (IPC .GT. 0) THEN
