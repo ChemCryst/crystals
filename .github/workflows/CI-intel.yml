@@ -143,7 +143,9 @@ jobs:
     
     - name: Get short SHA of commit
       id: vars
-      run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+      run: |
+        echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+        echo "sha_short=$(git rev-parse --short HEAD)"
 
     - name: Check outputs
       run: |
